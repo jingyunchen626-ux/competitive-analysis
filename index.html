@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视频平台竞品分析报告</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* 标题区域 */
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .header::after {
+            content: '';
+            display: block;
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            margin: 20px auto 0;
+            border-radius: 2px;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .header .subtitle {
+            color: #8892b0;
+            font-size: 1.1rem;
+            margin-top: 15px;
+        }
+
+        .header .date {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        /* 图表区域 */
+        .chart-section {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(100, 116, 139, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: #f1f5f9;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+
+        #radarChart {
+            width: 100%;
+            height: 500px;
+        }
+
+        /* 图例说明 */
+        .legend-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        /* 表格区域 */
+        .table-section {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(100, 116, 139, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            overflow-x: auto;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.9rem;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 16px 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(100, 116, 139, 0.2);
+        }
+
+        .comparison-table th {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+            color: #f1f5f9;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .comparison-table th:first-child {
+            border-radius: 10px 0 0 0;
+        }
+
+        .comparison-table th:last-child {
+            border-radius: 0 10px 0 0;
+        }
+
+        .comparison-table tr:hover td {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .comparison-table td:first-child {
+            font-weight: 600;
+            color: #a5b4fc;
+        }
+
+        .comparison-table tr:last-child td:first-child {
+            border-radius: 0 0 0 10px;
+        }
+
+        .comparison-table tr:last-child td:last-child {
+            border-radius: 0 0 10px 0;
+        }
+
+        /* 产品卡片 */
+        .cards-section {
+            margin-bottom: 40px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 16px;
+            padding: 28px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(100, 116, 139, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            border-color: rgba(102, 126, 234, 0.4);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #f1f5f9;
+        }
+
+        .card-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-content {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .card-item {
+            display: flex;
+            gap: 10px;
+        }
+
+        .card-item-label {
+            min-width: 80px;
+            color: #94a3b8;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        .card-item-value {
+            color: #cbd5e1;
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+
+        /* 不同产品的卡片颜色 */
+        .card-tencent::before { background: linear-gradient(90deg, #FF6B35, #F7931E); }
+        .card-tencent .card-badge { background: rgba(255, 107, 53, 0.2); color: #FF6B35; }
+
+        .card-iqiyi::before { background: linear-gradient(90deg, #00D68F, #00B087); }
+        .card-iqiyi .card-badge { background: rgba(0, 214, 143, 0.2); color: #00D68F; }
+
+        .card-youku::before { background: linear-gradient(90deg, #1E88E5, #1565C0); }
+        .card-youku .card-badge { background: rgba(30, 136, 229, 0.2); color: #1E88E5; }
+
+        .card-bilibili::before { background: linear-gradient(90deg, #FB7299, #E91E63); }
+        .card-bilibili .card-badge { background: rgba(251, 114, 153, 0.2); color: #FB7299; }
+
+        .card-mango::before { background: linear-gradient(90deg, #FFA726, #FF7043); }
+        .card-mango .card-badge { background: rgba(255, 167, 38, 0.2); color: #FFA726; }
+
+        /* 评分标签 */
+        .score-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .score-high { background: rgba(34, 197, 94, 0.2); color: #22c55e; }
+        .score-medium { background: rgba(234, 179, 8, 0.2); color: #eab308; }
+        .score-low { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+
+        /* 页脚 */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(100, 116, 139, 0.2);
+            margin-top: 20px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-table {
+                font-size: 0.8rem;
+            }
+
+            .comparison-table th,
+            .comparison-table td {
+                padding: 12px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 标题区域 -->
+        <div class="header">
+            <h1>视频平台竞品分析报告</h1>
+            <p class="subtitle">腾讯视频 · 爱奇艺 · 优酷 · B站 · 芒果TV</p>
+            <p class="date">报告生成日期：2026年05月20日</p>
+        </div>
+
+        <!-- 雷达图区域 -->
+        <div class="chart-section">
+            <h2 class="section-title">综合能力雷达图</h2>
+            <div id="radarChart"></div>
+            <div class="legend-container">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #FF6B35;"></div>
+                    <span>腾讯视频</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #00D68F;"></div>
+                    <span>爱奇艺</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #1E88E5;"></div>
+                    <span>优酷</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #FB7299;"></div>
+                    <span>B站</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #FFA726;"></div>
+                    <span>芒果TV</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 对比表格 -->
+        <div class="table-section">
+            <h2 class="section-title">详细对比分析</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>维度</th>
+                        <th>腾讯视频</th>
+                        <th>爱奇艺</th>
+                        <th>优酷</th>
+                        <th>B站</th>
+                        <th>芒果TV</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>价格友好度</td>
+                        <td>月费约25元，年费约178元，偶有活动优惠，定价与爱奇艺持平</td>
+                        <td>月费约25元，拼团活动频繁，综合性价比尚可</td>
+                        <td>阿里88VIP可联动享受权益，实际到手价格最为实惠</td>
+                        <td>大量内容永久免费，大会员约25元含番剧与功能全家桶，性价比最高</td>
+                        <td>月费约15-19元，定价五家最低，拼团活动更划算</td>
+                    </tr>
+                    <tr>
+                        <td>片库丰富度</td>
+                        <td>头部自制剧、综艺、电影三线齐发，独播资源覆盖最广</td>
+                        <td>悬疑剧与网剧自制能力突出，《迷雾剧场》系列已成行业标杆</td>
+                        <td>院线电影资源依托阿里影业较强，但独播剧竞争力相对偏弱</td>
+                        <td>国内番剧资源最全，UGC内容海量丰富，院线电影相对稀少</td>
+                        <td>湖南卫视综艺独播优势显著，但剧集与电影覆盖面较窄</td>
+                    </tr>
+                    <tr>
+                        <td>广告多少</td>
+                        <td>非会员广告多且时长长，会员仍保留部分片前贴片广告</td>
+                        <td>广告体验五家最差，会员插播广告事件曾引发大规模用户投诉</td>
+                        <td>广告密度较高，跳过逻辑不够友好，用户体验有待改善</td>
+                        <td>大会员几乎零广告，免费内容贴片广告也极少，五家体验最佳</td>
+                        <td>广告适中，会员端观看体验相对干净清爽</td>
+                    </tr>
+                    <tr>
+                        <td>界面易用性</td>
+                        <td>布局整体清晰，但首页推广内容较重，商业氛围稍浓</td>
+                        <td>功能入口多，页面层级复杂，新用户需要一定适应期</td>
+                        <td>界面相对简洁，搜索功能直观，操作基本无学习门槛</td>
+                        <td>界面年轻化且功能丰富，对非年轻用户或新用户有一定学习成本</td>
+                        <td>界面简洁清爽，内容聚焦度高，上手几乎无门槛</td>
+                    </tr>
+                    <tr>
+                        <td>画质体验</td>
+                        <td>支持4K HDR，码率充足，多端画质表现稳定优秀</td>
+                        <td>支持4K，整体画质稳定，但部分内容存在锁码率限制</td>
+                        <td>4K内容覆盖较少，整体画质在三大平台中表现最弱</td>
+                        <td>支持4K，官方正版内容画质优秀，UP主投稿内容质量参差不齐</td>
+                        <td>主流综艺内容画质良好，4K覆盖仍在持续扩展中</td>
+                    </tr>
+                    <tr>
+                        <td>社区氛围</td>
+                        <td>弹幕功能基础，评论区活跃但缺乏深度互动生态</td>
+                        <td>泡泡社区活跃度一般，粉丝圈子相对独立，互动深度不足</td>
+                        <td>社区功能薄弱，弹幕文化欠缺，用户互动氛围冷淡</td>
+                        <td>弹幕文化最为浓厚，评论区互动深度最强，五家之中社区氛围首位</td>
+                        <td>综艺追星粉丝互动较活跃，但整体社区规模偏小</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 产品卡片 -->
+        <div class="cards-section">
+            <h2 class="section-title">产品详细介绍</h2>
+            <div class="cards-grid">
+                <!-- 腾讯视频 -->
+                <div class="product-card card-tencent">
+                    <div class="card-header">
+                        <h3 class="card-title">腾讯视频</h3>
+                        <span class="card-badge">综合领先</span>
+                    </div>
+                    <div class="card-content">
+                        <div class="card-item">
+                            <span class="card-item-label">价格：</span>
+                            <span class="card-item-value">月费约25元，年费约178元，偶有活动优惠，定价与爱奇艺持平</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">片库：</span>
+                            <span class="card-item-value">头部自制剧、综艺、电影三线齐发，独播资源覆盖最广</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">广告：</span>
+                            <span class="card-item-value">非会员广告多且时长长，会员仍保留部分片前贴片广告</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">界面：</span>
+                            <span class="card-item-value">布局整体清晰，但首页推广内容较重，商业氛围稍浓</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">画质：</span>
+                            <span class="card-item-value">支持4K HDR，码率充足，多端画质表现稳定优秀</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">社区：</span>
+                            <span class="card-item-value">弹幕功能基础，评论区活跃但缺乏深度互动生态</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 爱奇艺 -->
+                <div class="product-card card-iqiyi">
+                    <div class="card-header">
+                        <h3 class="card-title">爱奇艺</h3>
+                        <span class="card-badge">自制先锋</span>
+                    </div>
+                    <div class="card-content">
+                        <div class="card-item">
+                            <span class="card-item-label">价格：</span>
+                            <span class="card-item-value">月费约25元，拼团活动频繁，综合性价比尚可</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">片库：</span>
+                            <span class="card-item-value">悬疑剧与网剧自制能力突出，《迷雾剧场》系列已成行业标杆</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">广告：</span>
+                            <span class="card-item-value">广告体验五家最差，会员插播广告事件曾引发大规模用户投诉</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">界面：</span>
+                            <span class="card-item-value">功能入口多，页面层级复杂，新用户需要一定适应期</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">画质：</span>
+                            <span class="card-item-value">支持4K，整体画质稳定，但部分内容存在锁码率限制</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">社区：</span>
+                            <span class="card-item-value">泡泡社区活跃度一般，粉丝圈子相对独立，互动深度不足</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 优酷 -->
+                <div class="product-card card-youku">
+                    <div class="card-header">
+                        <h3 class="card-title">优酷</h3>
+                        <span class="card-badge">性价比优</span>
+                    </div>
+                    <div class="card-content">
+                        <div class="card-item">
+                            <span class="card-item-label">价格：</span>
+                            <span class="card-item-value">阿里88VIP可联动享受权益，实际到手价格最为实惠</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">片库：</span>
+                            <span class="card-item-value">院线电影资源依托阿里影业较强，但独播剧竞争力相对偏弱</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">广告：</span>
+                            <span class="card-item-value">广告密度较高，跳过逻辑不够友好，用户体验有待改善</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">界面：</span>
+                            <span class="card-item-value">界面相对简洁，搜索功能直观，操作基本无学习门槛</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">画质：</span>
+                            <span class="card-item-value">4K内容覆盖较少，整体画质在三大平台中表现最弱</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">社区：</span>
+                            <span class="card-item-value">社区功能薄弱，弹幕文化欠缺，用户互动氛围冷淡</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- B站 -->
+                <div class="product-card card-bilibili">
+                    <div class="card-header">
+                        <h3 class="card-title">B站</h3>
+                        <span class="card-badge">社区之王</span>
+                    </div>
+                    <div class="card-content">
+                        <div class="card-item">
+                            <span class="card-item-label">价格：</span>
+                            <span class="card-item-value">大量内容永久免费，大会员约25元含番剧与功能全家桶，性价比最高</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">片库：</span>
+                            <span class="card-item-value">国内番剧资源最全，UGC内容海量丰富，院线电影相对稀少</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">广告：</span>
+                            <span class="card-item-value">大会员几乎零广告，免费内容贴片广告也极少，五家体验最佳</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">界面：</span>
+                            <span class="card-item-value">界面年轻化且功能丰富，对非年轻用户或新用户有一定学习成本</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">画质：</span>
+                            <span class="card-item-value">支持4K，官方正版内容画质优秀，UP主投稿内容质量参差不齐</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">社区：</span>
+                            <span class="card-item-value">弹幕文化最为浓厚，评论区互动深度最强，五家之中社区氛围首位</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 芒果TV -->
+                <div class="product-card card-mango">
+                    <div class="card-header">
+                        <h3 class="card-title">芒果TV</h3>
+                        <span class="card-badge">综艺霸主</span>
+                    </div>
+                    <div class="card-content">
+                        <div class="card-item">
+                            <span class="card-item-label">价格：</span>
+                            <span class="card-item-value">月费约15-19元，定价五家最低，拼团活动更划算</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">片库：</span>
+                            <span class="card-item-value">湖南卫视综艺独播优势显著，但剧集与电影覆盖面较窄</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">广告：</span>
+                            <span class="card-item-value">广告适中，会员端观看体验相对干净清爽</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">界面：</span>
+                            <span class="card-item-value">界面简洁清爽，内容聚焦度高，上手几乎无门槛</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">画质：</span>
+                            <span class="card-item-value">主流综艺内容画质良好，4K覆盖仍在持续扩展中</span>
+                        </div>
+                        <div class="card-item">
+                            <span class="card-item-label">社区：</span>
+                            <span class="card-item-value">综艺追星粉丝互动较活跃，但整体社区规模偏小</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页脚 -->
+        <div class="footer">
+            <p>本报告基于公开资料整理，数据仅供参考 | 报告生成时间：2026年05月20日</p>
+        </div>
+    </div>
+
+    <script>
+        // 评分数据（基于文字描述转换为1-10分）
+        const scoreData = {
+            dimensions: ['价格友好度', '片库丰富度', '广告多少', '界面易用性', '画质体验', '社区氛围'],
+            products: {
+                '腾讯视频': [7, 9, 5, 7, 9, 6],
+                '爱奇艺': [7, 8, 3, 6, 8, 5],
+                '优酷': [9, 6, 4, 8, 5, 3],
+                'B站': [10, 7, 10, 7, 8, 10],
+                '芒果TV': [10, 5, 7, 9, 7, 6]
+            },
+            colors: {
+                '腾讯视频': '#FF6B35',
+                '爱奇艺': '#00D68F',
+                '优酷': '#1E88E5',
+                'B站': '#FB7299',
+                '芒果TV': '#FFA726'
+            }
+        };
+
+        // 初始化雷达图
+        const chartDom = document.getElementById('radarChart');
+        const myChart = echarts.init(chartDom);
+
+        const option = {
+            backgroundColor: 'transparent',
+            title: {
+                text: '',
+                left: 'center',
+                textStyle: {
+                    color: '#f1f5f9',
+                    fontSize: 18
+                }
+            },
+            tooltip: {
+                trigger: 'item',
+                backgroundColor: 'rgba(30, 41, 59, 0.95)',
+                borderColor: 'rgba(100, 116, 139, 0.3)',
+                textStyle: {
+                    color: '#e2e8f0'
+                }
+            },
+            legend: {
+                show: false
+            },
+            radar: {
+                indicator: scoreData.dimensions.map(name => ({
+                    name: name,
+                    max: 10
+                })),
+                shape: 'polygon',
+                splitNumber: 5,
+                axisName: {
+                    color: '#94a3b8',
+                    fontSize: 13,
+                    fontWeight: 500
+                },
+                splitLine: {
+                    lineStyle: {
+                        color: 'rgba(100, 116, 139, 0.3)'
+                    }
+                },
+                splitArea: {
+                    show: true,
+                    areaStyle: {
+                        color: ['rgba(30, 41, 59, 0.3)', 'rgba(30, 41, 59, 0.1)']
+                    }
+                },
+                axisLine: {
+                    lineStyle: {
+                        color: 'rgba(100, 116, 139, 0.4)'
+                    }
+                }
+            },
+            series: [{
+                type: 'radar',
+                data: Object.entries(scoreData.products).map(([name, values]) => ({
+                    value: values,
+                    name: name,
+                    symbol: 'circle',
+                    symbolSize: 6,
+                    lineStyle: {
+                        width: 2,
+                        color: scoreData.colors[name]
+                    },
+                    areaStyle: {
+                        color: scoreData.colors[name],
+                        opacity: 0.15
+                    },
+                    itemStyle: {
+                        color: scoreData.colors[name],
+                        borderColor: '#fff',
+                        borderWidth: 1
+                    }
+                }))
+            }]
+        };
+
+        myChart.setOption(option);
+
+        // 响应窗口大小变化
+        window.addEventListener('resize', function() {
+            myChart.resize();
+        });
+    </script>
+</body>
+</html>
